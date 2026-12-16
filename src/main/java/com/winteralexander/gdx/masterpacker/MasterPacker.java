@@ -27,27 +27,29 @@ import static com.winteralexander.gdx.utils.io.SerializationUtil.writeMap;
  */
 public class MasterPacker {
 	public static void main(String... args) throws IOException {
-		File bundleFile = new File(firstNonNull(getParamValue(args, "--bundle-list", "-b"),
-				"bundles.bundlelist"));
-		File targetsFile = new File(firstNonNull(getParamValue(args, "--pack-list", "-p"),
-				"assets.packlist"));
+		File bundleFile = new File(
+				firstNonNull(getParamValue(args, "--bundle-list", "-b"), "bundles.bundlelist"));
+		File targetsFile = new File(
+				firstNonNull(getParamValue(args, "--pack-list", "-p"), "assets.packlist"));
 		boolean resetCache = getParamValue(args, "--reset-cache", "-r") != null;
 
-		File cacheDir = new File(firstNonNull(getParamValue(args, "--cache-dir", "-c"),
-				"build"));
-		File cacheFile = new File(cacheDir, "packer-" +
-				Hash.sha256(bundleFile.getAbsolutePath()).substring(0, 8) + ".cache");
+		File cacheDir = new File(firstNonNull(getParamValue(args, "--cache-dir", "-c"), "build"));
+		File cacheFile = new File(
+				cacheDir,
+				"packer-" + Hash.sha256(bundleFile.getAbsolutePath()).substring(0, 8) + ".cache");
 
-		File inputDir = new File(firstNonNull(getParamValue(args, "--input-dir", "-i"),
-				"client/assets/gfx_src"));
-		File outputDir = new File(firstNonNull(getParamValue(args, "--output-dir", "-o"),
-				"client/assets"));
+		File inputDir = new File(
+				firstNonNull(getParamValue(args, "--input-dir", "-i"), "client/assets/gfx_src"));
+		File outputDir = new File(
+				firstNonNull(getParamValue(args, "--output-dir", "-o"), "client/assets"));
 
 		ObjectMap<String, BundleCacheEntry> lastPacks = new ObjectMap<>();
 
 		if(cacheFile.exists() && !resetCache)
 			readMap(new BufferedInputStream(new FileInputStream(cacheFile)),
-					String.class, BundleCacheEntry.class, lastPacks);
+					String.class,
+					BundleCacheEntry.class,
+					lastPacks);
 
 		List<AssetBundle> bundles = BundleList.parseFile(bundleFile);
 		List<PackTarget> targets = PackingList.parseFile(targetsFile);
@@ -60,12 +62,12 @@ public class MasterPacker {
 			for(PackTarget target : targets)
 				if(Objects.equals(target.getBundleId(), bundle.getBundleId())) {
 					packTargetCount++;
-					bundleLastModification = Math.max(bundleLastModification,
+					bundleLastModification = Math.max(
+							bundleLastModification,
 							target.lastModified(inputDir));
 				}
 
-			if(bundleLastModification != -1L
-					&& lastPacks.containsKey(bundle.getBundleId())
+			if(bundleLastModification != -1L && lastPacks.containsKey(bundle.getBundleId())
 					&& lastPacks.get(bundle.getBundleId()).lastModification > bundleLastModification
 					&& lastPacks.get(bundle.getBundleId()).lastTargetCount == packTargetCount
 					&& !anyDestinationMissing(bundle, targets, outputDir, inputDir)) {
@@ -87,8 +89,12 @@ public class MasterPacker {
 
 				for(PackTarget target : targets)
 					if(Objects.equals(target.getBundleId(), bundle.getBundleId()))
-						target.process(bundle, resolution,
-								inputDir, tmpFlat, tmpNormal, tmpPreshaded);
+						target.process(bundle,
+								resolution,
+								inputDir,
+								tmpFlat,
+								tmpNormal,
+								tmpPreshaded);
 
 				Settings settings = new Settings();
 
@@ -110,12 +116,19 @@ public class MasterPacker {
 				settings.square = bundle.isSquare();
 				settings.grid = bundle.isGrid();
 
-				String flatName = bundle.getAtlasName() != null
-						? bundle.isShaded() ? bundle.getAtlasName() + "_flat" : bundle.getAtlasName()
-						: bundle.isShaded() ? "flat" : outDir.getName();
+				String flatName = bundle.getAtlasName() != null ? bundle.isShaded()
+								? bundle.getAtlasName() + "_flat"
+								: bundle.getAtlasName()
+						: bundle.isShaded()
+						? "flat"
+						: outDir.getName();
 
-				MasterPackerFileProcessor processor = new MasterPackerFileProcessor(settings,
-						flatName, targets, bundle, inputDir);
+				MasterPackerFileProcessor processor = new MasterPackerFileProcessor(
+						settings,
+						flatName,
+						targets,
+						bundle,
+						inputDir);
 
 				try {
 					processor.setCurrentTextureType(TextureType.FLAT);
@@ -130,18 +143,24 @@ public class MasterPacker {
 					settings.stripWhitespaceX = settings.stripWhitespaceY = false;
 
 					processor.setCurrentTextureType(TextureType.PRESHADED);
-					TexturePacker.process(settings, tmpPreshaded.getAbsolutePath(),
+					TexturePacker.process(settings,
+							tmpPreshaded.getAbsolutePath(),
 							outDir.getAbsolutePath(),
-							bundle.getAtlasName() != null ? bundle.getAtlasName() + "_preshaded" : "preshaded");
+							bundle.getAtlasName() != null
+									? bundle.getAtlasName() + "_preshaded"
+									: "preshaded");
 
 					postProcessAtlas(inputDir, outDir, TextureType.PRESHADED, bundle, targets);
 
 					settings.paddingX = settings.paddingY = 0;
 
 					processor.setCurrentTextureType(TextureType.NORMAL);
-					TexturePacker.process(settings, tmpNormal.getAbsolutePath(),
+					TexturePacker.process(settings,
+							tmpNormal.getAbsolutePath(),
 							outDir.getAbsolutePath(),
-							bundle.getAtlasName() != null ? bundle.getAtlasName() + "_normal" : "normal");
+							bundle.getAtlasName() != null
+									? bundle.getAtlasName() + "_normal"
+									: "normal");
 
 					postProcessAtlas(inputDir, outDir, TextureType.NORMAL, bundle, targets);
 				}
@@ -158,8 +177,8 @@ public class MasterPacker {
 				tmpPreshaded.delete();
 			}
 
-			lastPacks.put(bundle.getBundleId(), new BundleCacheEntry(System.currentTimeMillis(),
-					packTargetCount));
+			lastPacks.put(bundle.getBundleId(),
+					new BundleCacheEntry(System.currentTimeMillis(), packTargetCount));
 		}
 
 		ensureDirectory(cacheDir);
@@ -169,9 +188,9 @@ public class MasterPacker {
 	}
 
 	private static boolean anyDestinationMissing(AssetBundle bundle,
-	                                             Iterable<PackTarget> targets,
-	                                             File baseDir,
-	                                             File inputDir) {
+			Iterable<PackTarget> targets,
+			File baseDir,
+			File inputDir) {
 		boolean hasFlatTarget = false;
 		boolean hasNormalTarget = false;
 		boolean hasPreshadedTarget = false;
@@ -183,13 +202,12 @@ public class MasterPacker {
 					File outDir = new File(resDir, bundle.getOutPath());
 
 					if(target instanceof FilePackTarget) {
-						if(!((FilePackTarget)target)
-								.getDestinationFile(outDir)
-								.exists()) {
+						if(!((FilePackTarget)target).getDestinationFile(outDir).exists()) {
 							missingMessage("Destination of " + target, bundle);
 							return true;
 						}
-					} else if(target instanceof AtlasPackTarget || target instanceof TexturePackTarget) {
+					} else if(target instanceof AtlasPackTarget
+							|| target instanceof TexturePackTarget) {
 						TextureType textureType = target instanceof AtlasPackTarget
 								? ((AtlasPackTarget)target).getTextureType()
 								: ((TexturePackTarget)target).getTextureType();
@@ -207,7 +225,8 @@ public class MasterPacker {
 					} else if(target instanceof DirectoryPackTarget) {
 						hasFlatTarget |= ((DirectoryPackTarget)target).hasFlatTexture(inputDir);
 						hasNormalTarget |= ((DirectoryPackTarget)target).hasNormalTexture(inputDir);
-						hasPreshadedTarget |= ((DirectoryPackTarget)target).hasPreshadedTexture(inputDir);
+						hasPreshadedTarget |= ((DirectoryPackTarget)target)
+								.hasPreshadedTexture(inputDir);
 					}
 				}
 			}
@@ -217,13 +236,12 @@ public class MasterPacker {
 			File outDir = new File(resDir, bundle.getOutPath());
 
 			if(hasFlatTarget) {
-				String flatName = bundle.getAtlasName() != null
-						? bundle.isShaded()
-							? bundle.getAtlasName() + "_flat"
-							: bundle.getAtlasName()
+				String flatName = bundle.getAtlasName() != null ? bundle.isShaded()
+								? bundle.getAtlasName() + "_flat"
+								: bundle.getAtlasName()
 						: bundle.isShaded()
-							? "flat"
-							: outDir.getName();
+						? "flat"
+						: outDir.getName();
 
 				if(!new File(outDir, flatName + ".atlas").exists()) {
 					missingMessage(flatName + ".atlas", bundle);
@@ -239,8 +257,8 @@ public class MasterPacker {
 			if(bundle.isShaded()) {
 				if(hasPreshadedTarget) {
 					String preshadedName = bundle.getAtlasName() != null
-							? bundle.getAtlasName() + "_preshaded" : "preshaded";
-
+							? bundle.getAtlasName() + "_preshaded"
+							: "preshaded";
 
 					if(!new File(outDir, preshadedName + ".atlas").exists()) {
 						missingMessage(preshadedName + ".atlas", bundle);
@@ -255,7 +273,8 @@ public class MasterPacker {
 
 				if(hasNormalTarget) {
 					String normalName = bundle.getAtlasName() != null
-							? bundle.getAtlasName() + "_normal" : "normal";
+							? bundle.getAtlasName() + "_normal"
+							: "normal";
 
 					if(!new File(outDir, normalName + ".atlas").exists()) {
 						missingMessage(normalName + ".atlas", bundle);
@@ -273,30 +292,33 @@ public class MasterPacker {
 	}
 
 	private static void missingMessage(String name, AssetBundle bundle) {
-		System.out.println(name + " is missing, thus bundle " + bundle.getBundleId() +
-				" will be repacked.");
+		System.out.println(name + " is missing, thus bundle " + bundle.getBundleId()
+				+ " will be repacked.");
 	}
 
 	private static void postProcessAtlas(File inputDir,
-	                                     File outDir,
-	                                     TextureType textureType,
-	                                     AssetBundle bundle,
-	                                     List<PackTarget> targets) throws IOException {
+			File outDir,
+			TextureType textureType,
+			AssetBundle bundle,
+			List<PackTarget> targets) throws IOException {
 		String name;
 
 		switch(textureType) {
 			case FLAT:
-				name = bundle.getAtlasName() != null
-					? bundle.isShaded() ? bundle.getAtlasName() + "_flat" : bundle.getAtlasName()
-					: bundle.isShaded() ? "flat" : outDir.getName();
+				name = bundle.getAtlasName() != null ? bundle.isShaded()
+								? bundle.getAtlasName() + "_flat"
+								: bundle.getAtlasName()
+						: bundle.isShaded()
+						? "flat"
+						: outDir.getName();
 				break;
 			case NORMAL:
-				name = bundle.getAtlasName() != null
-						? bundle.getAtlasName() + "_normal" : "normal";
+				name = bundle.getAtlasName() != null ? bundle.getAtlasName() + "_normal" : "normal";
 				break;
 			case PRESHADED:
 				name = bundle.getAtlasName() != null
-						? bundle.getAtlasName() + "_preshaded" : "preshaded";
+						? bundle.getAtlasName() + "_preshaded"
+						: "preshaded";
 				break;
 
 			default:
@@ -315,12 +337,11 @@ public class MasterPacker {
 				target.postProcessAtlas(bundle, inputDir, atlasContent, textureType);
 
 		if(!atlas.delete() || !atlas.createNewFile())
-			throw new IOException("Failed to delete and recreate atlas file " + name +
-					".atlas for bundle " + bundle.getBundleId());
+			throw new IOException("Failed to delete and recreate atlas file " + name
+					+ ".atlas for bundle " + bundle.getBundleId());
 		FileWriter writer = new FileWriter(atlas);
 
 		writer.write(StringUtil.join(atlasContent, "\n"));
 		writer.close();
 	}
-
 }

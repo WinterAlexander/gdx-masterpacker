@@ -29,15 +29,15 @@ public class DirectoryPackTarget implements PackTarget {
 	private final int extendLeft, extendRight, extendTop, extendBottom;
 
 	public DirectoryPackTarget(RecursionMode recursionMode,
-	                           String path,
-	                           String bundleId,
-	                           float scale,
-	                           boolean stripWhitespace,
-	                           boolean noDownscale,
-	                           int extendLeft,
-	                           int extendRight,
-	                           int extendTop,
-	                           int extendBottom) {
+			String path,
+			String bundleId,
+			float scale,
+			boolean stripWhitespace,
+			boolean noDownscale,
+			int extendLeft,
+			int extendRight,
+			int extendTop,
+			int extendBottom) {
 		ensureNotNull(recursionMode, "recursionMode");
 		ensureNotNull(path, "path");
 		this.recursionMode = recursionMode;
@@ -59,11 +59,11 @@ public class DirectoryPackTarget implements PackTarget {
 
 	@Override
 	public void process(AssetBundle bundle,
-	                    AssetResolution resolution,
-	                    File baseDir,
-	                    File flatDir,
-	                    File normalDir,
-	                    File preshadedDir) throws IOException {
+			AssetResolution resolution,
+			File baseDir,
+			File flatDir,
+			File normalDir,
+			File preshadedDir) throws IOException {
 		File file = new File(baseDir, path);
 
 		if(recursionMode != RecursionMode.ENABLED) {
@@ -75,12 +75,12 @@ public class DirectoryPackTarget implements PackTarget {
 	}
 
 	private void process(File file,
-	                     AssetBundle bundle,
-	                     AssetResolution resolution,
-	                     File baseDir,
-	                     File flatDir,
-	                     File normalDir,
-	                     File preshadedDir) throws IOException {
+			AssetBundle bundle,
+			AssetResolution resolution,
+			File baseDir,
+			File flatDir,
+			File normalDir,
+			File preshadedDir) throws IOException {
 		if(file.isDirectory()) {
 			for(File children : file.listFiles())
 				process(children, bundle, resolution, baseDir, flatDir, normalDir, preshadedDir);
@@ -105,9 +105,7 @@ public class DirectoryPackTarget implements PackTarget {
 		while(relPath.startsWith("/"))
 			relPath = relPath.substring(1);
 
-		String name = relPath.replace('/', '_')
-				.replace("_f.png", ".png")
-				.replace("_n.png", ".png");
+		String name = relPath.replace('/', '_').replace("_f.png", ".png").replace("_n.png", ".png");
 
 		File flatVersion = new File(file.getParent(), file.getName().replace(".png", "_f.png"));
 		File dest;
@@ -126,8 +124,8 @@ public class DirectoryPackTarget implements PackTarget {
 
 		Files.copy(file.toPath(), dest.toPath(), REPLACE_EXISTING);
 		extendInPlace(dest, extendLeft, extendRight, extendTop, extendBottom);
-		downscaleInPlace(dest, bundle.getBaseScale() * scale *
-				(noDownscale ? 1f : resolution.getScale()));
+		downscaleInPlace(dest,
+				bundle.getBaseScale() * scale * (noDownscale ? 1f : resolution.getScale()));
 	}
 
 	@Override
@@ -135,9 +133,12 @@ public class DirectoryPackTarget implements PackTarget {
 		return recurMatches(bundle, textureType, baseDir, new File(baseDir, path), name, 0);
 	}
 
-	private boolean recurMatches(AssetBundle bundle, TextureType textureType,
-	                             File baseDir, File file, String name,
-	                             int depth) {
+	private boolean recurMatches(AssetBundle bundle,
+			TextureType textureType,
+			File baseDir,
+			File file,
+			String name,
+			int depth) {
 		if(recursionMode == RecursionMode.DISABLED && depth > 1)
 			return false;
 
@@ -168,7 +169,6 @@ public class DirectoryPackTarget implements PackTarget {
 
 		while(relPath.startsWith("/"))
 			relPath = relPath.substring(1);
-
 
 		if(relPath.endsWith("_n") && textureType != TextureType.NORMAL)
 			return false;
@@ -226,8 +226,7 @@ public class DirectoryPackTarget implements PackTarget {
 
 	public boolean hasFlatTexture(File baseDir) {
 		return CollectionUtil.any(FileUtil.recurse(new File(baseDir, path)),
-				f -> f.getName().endsWith(".png")
-						&& !f.getName().endsWith("_n.png"));
+				f -> f.getName().endsWith(".png") && !f.getName().endsWith("_n.png"));
 	}
 
 	public boolean hasNormalTexture(File baseDir) {
@@ -237,10 +236,12 @@ public class DirectoryPackTarget implements PackTarget {
 
 	public boolean hasPreshadedTexture(File baseDir) {
 		return CollectionUtil.any(FileUtil.recurse(new File(baseDir, path)),
-				f -> f.getName().endsWith(".png")
-						&& !f.getName().endsWith("_f.png")
+				f -> f.getName().endsWith(".png") && !f.getName().endsWith("_f.png")
 						&& !f.getName().endsWith("_n.png")
-						&& new File(f.getParent(), f.getName().replace(".png", "_f.png")).exists());
+						&& new File(f.getParent(),
+								f.getName()
+								.replace(".png", "_f.png"))
+						.exists());
 	}
 
 	@Override

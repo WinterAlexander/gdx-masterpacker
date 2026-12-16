@@ -13,10 +13,7 @@ import java.awt.image.BufferedImage;
  * @author Alexander Winter
  */
 public class ExtendedRect extends TexturePacker.Rect {
-	public int leftExtension = 0,
-			rightExtension = 0,
-			topExtension = 0,
-			bottomExtension = 0;
+	public int leftExtension = 0, rightExtension = 0, topExtension = 0, bottomExtension = 0;
 
 	public ExtendedRect(TexturePacker.Rect other) {
 		super(new BufferedImage(1, 1, BufferedImage.TYPE_4BYTE_ABGR), 0, 0, 1, 1, false);

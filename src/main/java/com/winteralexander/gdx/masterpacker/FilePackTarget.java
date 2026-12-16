@@ -22,9 +22,7 @@ public class FilePackTarget implements PackTarget {
 	private final String path, bundleId;
 	private boolean keepStructure;
 
-	public FilePackTarget(String path,
-	                      String bundleId,
-	                      boolean keepStructure) {
+	public FilePackTarget(String path, String bundleId, boolean keepStructure) {
 		ensureNotNull(path, "path");
 		this.path = path;
 		this.bundleId = bundleId;
@@ -38,11 +36,11 @@ public class FilePackTarget implements PackTarget {
 
 	@Override
 	public void process(AssetBundle bundle,
-	                    AssetResolution resolution,
-	                    File baseDir,
-	                    File flatDir,
-	                    File normalDir,
-	                    File preshadedDir) throws IOException {
+			AssetResolution resolution,
+			File baseDir,
+			File flatDir,
+			File normalDir,
+			File preshadedDir) throws IOException {
 		File dest = getDestinationFile(flatDir.getParentFile());
 		FileUtil.ensureDirectory(dest.getParentFile());
 		Files.copy(new File(baseDir, path).toPath(), dest.toPath(), REPLACE_EXISTING);

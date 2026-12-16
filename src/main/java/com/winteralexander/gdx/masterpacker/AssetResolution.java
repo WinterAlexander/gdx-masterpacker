@@ -12,9 +12,9 @@ import static com.winteralexander.gdx.utils.Validation.ensureNotNull;
  * @author Alexander Winter
  */
 public enum AssetResolution {
-	_720P("gfx_720", 2048, 1f / 3f),
-	_1080P("gfx_1080", 4096, 0.5f),
-	_4K("gfx", 8192, 1f),
+	_720P("gfx_720", 2_048, 1f / 3f),
+	_1080P("gfx_1080", 4_096, 0.5f),
+	_4K("gfx", 8_192, 1f),
 	;
 
 	public static final AssetResolution[] values = EnumConstantCache.store(values());

@@ -29,16 +29,16 @@ public interface PackTarget {
 	 * @throws IOException
 	 */
 	void process(AssetBundle bundle,
-				 AssetResolution resolution,
-	             File baseDir,
-	             File flatDir,
-	             File normalDir,
-	             File preshadedDir) throws IOException;
+			AssetResolution resolution,
+			File baseDir,
+			File flatDir,
+			File normalDir,
+			File preshadedDir) throws IOException;
 
 	default void postProcessAtlas(AssetBundle bundle,
-	                              File baseDir,
-	                              List<String> atlas,
-	                              TextureType atlasType) throws IOException {}
+			File baseDir,
+			List<String> atlas,
+			TextureType atlasType) throws IOException {}
 
 	/**
 	 * Checks if this pack target matches the specified region output name, used
