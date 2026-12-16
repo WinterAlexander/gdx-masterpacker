@@ -56,7 +56,7 @@ public class BundleList {
 							outRes = Arrays.stream(outResStr.split(","))
 									.map(s -> "_" + s.toUpperCase(Locale.ROOT))
 									.map(AssetResolution::valueOf)
-									.toArray(AssetResolution[] ::new);
+									.toArray(AssetResolution[]::new);
 
 						Texture.TextureFilter minFilter, magFilter;
 
