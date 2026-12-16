@@ -10,7 +10,9 @@ import com.winteralexander.gdx.utils.EnumConstantCache;
  * @author Alexander Winter
  */
 public enum TextureType {
-	FLAT, NORMAL, PRESHADED;
+	FLAT,
+	NORMAL,
+	PRESHADED;
 
 	public static final TextureType[] values = EnumConstantCache.store(values());
 }

@@ -25,10 +25,10 @@ public class MasterPackerFileProcessor extends TexturePackerFileProcessor {
 	private TextureType currentTextureType = null;
 
 	public MasterPackerFileProcessor(TexturePacker.Settings defaultSettings,
-	                                 String packFileName,
-	                                 Iterable<PackTarget> targets,
-	                                 AssetBundle bundle,
-	                                 File inputDir) {
+			String packFileName,
+			Iterable<PackTarget> targets,
+			AssetBundle bundle,
+			File inputDir) {
 		super(defaultSettings, packFileName, null);
 		ensureNotNull(targets, "targets");
 		ensureNotNull(bundle, "bundle");
@@ -43,11 +43,16 @@ public class MasterPackerFileProcessor extends TexturePackerFileProcessor {
 
 	@Override
 	protected TexturePacker newTexturePacker(File root, TexturePacker.Settings settings) {
-		TexturePacker packer = new TexturePacker(root, settings) {
+		TexturePacker packer = new TexturePacker(
+				root,
+				settings) {
 			@Override
 			protected ImageProcessor newImageProcessor(Settings settings) {
-				return new MasterPackerImageProcessor(settings, targets, bundle,
-						currentTextureType, inputDir);
+				return new MasterPackerImageProcessor(settings,
+						targets,
+						bundle,
+						currentTextureType,
+						inputDir);
 			}
 		};
 		TexturePacker.Packer oldPacker = ReflectionUtil.get(packer, "packer");
@@ -61,7 +66,7 @@ public class MasterPackerFileProcessor extends TexturePackerFileProcessor {
 
 			@Override
 			public Array<TexturePacker.Page> pack(TexturePacker.ProgressListener progressListener,
-			                                      Array<TexturePacker.Rect> array) {
+					Array<TexturePacker.Rect> array) {
 				rects.addAll(array);
 				pages = oldPacker.pack(progressListener, array);
 				return pages;
@@ -84,11 +89,14 @@ public class MasterPackerFileProcessor extends TexturePackerFileProcessor {
 								rect.x += ((ExtendedRect)matching).leftExtension;
 								rect.y -= ((ExtendedRect)matching).topExtension;
 
-								rect.originalWidth -= ((ExtendedRect)matching).leftExtension + ((ExtendedRect)matching).rightExtension;
-								rect.originalHeight -= ((ExtendedRect)matching).topExtension + ((ExtendedRect)matching).bottomExtension;
-								rect.regionWidth -= ((ExtendedRect)matching).leftExtension + ((ExtendedRect)matching).rightExtension;
-								rect.regionHeight -= ((ExtendedRect)matching).topExtension + ((ExtendedRect)matching).bottomExtension;
-
+								rect.originalWidth -= ((ExtendedRect)matching).leftExtension
+										+ ((ExtendedRect)matching).rightExtension;
+								rect.originalHeight -= ((ExtendedRect)matching).topExtension
+										+ ((ExtendedRect)matching).bottomExtension;
+								rect.regionWidth -= ((ExtendedRect)matching).leftExtension
+										+ ((ExtendedRect)matching).rightExtension;
+								rect.regionHeight -= ((ExtendedRect)matching).topExtension
+										+ ((ExtendedRect)matching).bottomExtension;
 							}
 						}
 					}

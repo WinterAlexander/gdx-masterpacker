@@ -51,7 +51,10 @@ public class PackingList {
 						extendLeft = ObjectUtil.firstNonNegative(extendLeft, extendX, extend, 0);
 						extendRight = ObjectUtil.firstNonNegative(extendRight, extendX, extend, 0);
 						extendTop = ObjectUtil.firstNonNegative(extendTop, extendY, extend, 0);
-						extendBottom = ObjectUtil.firstNonNegative(extendBottom, extendY, extend, 0);
+						extendBottom = ObjectUtil.firstNonNegative(extendBottom,
+								extendY,
+								extend,
+								0);
 
 						if(paramlessParts[0].equalsIgnoreCase("texture"))
 							return new TexturePackTarget(paramlessParts[1],
@@ -95,7 +98,8 @@ public class PackingList {
 					}
 
 					return null;
-				}).filter(Objects::nonNull)
+				})
+				.filter(Objects::nonNull)
 				.collect(Collectors.toList());
 	}
 

@@ -28,15 +28,15 @@ public class TexturePackTarget implements PackTarget {
 	private final int extendLeft, extendRight, extendTop, extendBottom;
 
 	public TexturePackTarget(String path,
-	                         TextureType textureType,
-	                         String bundleId,
-	                         float scale,
-	                         boolean stripWhitespace,
-	                         boolean noDownscale,
-							 int extendLeft,
-							 int extendRight,
-							 int extendTop,
-							 int extendBottom) {
+			TextureType textureType,
+			String bundleId,
+			float scale,
+			boolean stripWhitespace,
+			boolean noDownscale,
+			int extendLeft,
+			int extendRight,
+			int extendTop,
+			int extendBottom) {
 		ensureNotNull(path, "path");
 		ensureNotNull(textureType, "textureType");
 		this.path = path;
@@ -58,11 +58,11 @@ public class TexturePackTarget implements PackTarget {
 
 	@Override
 	public void process(AssetBundle bundle,
-	                    AssetResolution resolution,
-	                    File baseDir,
-	                    File flatDir,
-	                    File normalDir,
-	                    File preshadedDir) throws IOException {
+			AssetResolution resolution,
+			File baseDir,
+			File flatDir,
+			File normalDir,
+			File preshadedDir) throws IOException {
 		String relPath = path;
 		int curBest = 0;
 
@@ -75,9 +75,7 @@ public class TexturePackTarget implements PackTarget {
 		while(relPath.startsWith("/"))
 			relPath = relPath.substring(1);
 
-		String name = relPath.replace('/', '_')
-				.replace("_f.png", ".png")
-				.replace("_n.png", ".png");
+		String name = relPath.replace('/', '_').replace("_f.png", ".png").replace("_n.png", ".png");
 
 		File outDir;
 
@@ -98,8 +96,8 @@ public class TexturePackTarget implements PackTarget {
 		File dest = new File(outDir, name);
 		Files.copy(new File(baseDir, path).toPath(), dest.toPath(), REPLACE_EXISTING);
 		extendInPlace(dest, extendLeft, extendRight, extendTop, extendBottom);
-		downscaleInPlace(dest, bundle.getBaseScale() * scale *
-				(noDownscale ? 1f : resolution.getScale()));
+		downscaleInPlace(dest,
+				bundle.getBaseScale() * scale * (noDownscale ? 1f : resolution.getScale()));
 	}
 
 	@Override
@@ -132,10 +130,10 @@ public class TexturePackTarget implements PackTarget {
 	}
 
 	public static void extendInPlace(File file,
-	                                 int extendLeft,
-	                                 int extendRight,
-	                                 int extendTop,
-	                                 int extendBottom) throws IOException {
+			int extendLeft,
+			int extendRight,
+			int extendTop,
+			int extendBottom) throws IOException {
 		if(extendLeft == 0 && extendRight == 0 && extendTop == 0 && extendBottom == 0)
 			return;
 
@@ -152,52 +150,37 @@ public class TexturePackTarget implements PackTarget {
 		g.drawImage(img, extendLeft, extendTop, null);
 
 		if(extendLeft > 0)
-			g.drawImage(img,
-					0, extendTop, extendLeft, h + extendTop,
-					0, 0, 1, h,
-					null);
+			g.drawImage(img, 0, extendTop, extendLeft, h + extendTop, 0, 0, 1, h, null);
 
 		if(extendRight > 0)
-			g.drawImage(img,
-					extendLeft + w, extendTop, fullW, h + extendTop,
-					w - 1, 0, w, h,
-					null);
+			g.drawImage(img, extendLeft + w, extendTop, fullW, h + extendTop, w - 1, 0, w, h, null);
 
 		if(extendTop > 0)
-			g.drawImage(img,
-					extendLeft, 0, w + extendLeft, extendTop,
-					0, 0, w, 1,
-					null);
+			g.drawImage(img, extendLeft, 0, w + extendLeft, extendTop, 0, 0, w, 1, null);
 
 		if(extendBottom > 0)
 			g.drawImage(img,
-					extendLeft, h + extendTop, w + extendLeft, fullH,
-					0, h - 1, w, h,
+					extendLeft,
+					h + extendTop,
+					w + extendLeft,
+					fullH,
+					0,
+					h - 1,
+					w,
+					h,
 					null);
 
 		if(extendTop > 0 && extendLeft > 0)
-			g.drawImage(img,
-					0, 0, extendLeft, extendTop,
-					0, 0, 1, 1,
-					null);
+			g.drawImage(img, 0, 0, extendLeft, extendTop, 0, 0, 1, 1, null);
 
 		if(extendTop > 0 && extendRight > 0)
-			g.drawImage(img,
-					w + extendLeft, 0, fullW, extendTop,
-					w - 1, 0, w, 1,
-					null);
+			g.drawImage(img, w + extendLeft, 0, fullW, extendTop, w - 1, 0, w, 1, null);
 
 		if(extendBottom > 0 && extendLeft > 0)
-			g.drawImage(img,
-					0, h + extendTop, extendLeft, fullH,
-					0, h - 1, 1, h,
-					null);
+			g.drawImage(img, 0, h + extendTop, extendLeft, fullH, 0, h - 1, 1, h, null);
 
 		if(extendBottom > 0 && extendRight > 0)
-			g.drawImage(img,
-					w + extendLeft, h + extendTop, fullW, fullH,
-					w - 1, h - 1, w, h,
-					null);
+			g.drawImage(img, w + extendLeft, h + extendTop, fullW, fullH, w - 1, h - 1, w, h, null);
 
 		ImageIO.write(extended, "png", file);
 	}

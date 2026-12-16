@@ -91,7 +91,8 @@ public class BundleList {
 					}
 
 					return null;
-				}).filter(Objects::nonNull)
+				})
+				.filter(Objects::nonNull)
 				.collect(Collectors.toList());
 	}
 }

@@ -21,24 +21,32 @@ public class MasterPackerTest {
 			FileUtil.deleteRecursively(new File("out/"));
 
 		long firstStart = System.nanoTime();
-		MasterPacker.main("-b", "src/test/resources/bundles.bundlelist",
-				"-p", "src/test/resources/assets.packlist",
-				"-i", "src/test/resources/",
-				"-o", "out/",
-				"-c", "out/");
+		MasterPacker.main("-b",
+				"src/test/resources/bundles.bundlelist",
+				"-p",
+				"src/test/resources/assets.packlist",
+				"-i",
+				"src/test/resources/",
+				"-o",
+				"out/",
+				"-c",
+				"out/");
 		long timeFirst = System.nanoTime() - firstStart;
 
 		long secondStart = System.nanoTime();
-		MasterPacker.main("-b", "src/test/resources/bundles.bundlelist",
-				"-p", "src/test/resources/assets.packlist",
-				"-i", "src/test/resources/",
-				"-o", "out/",
-				"-c", "out/");
+		MasterPacker.main("-b",
+				"src/test/resources/bundles.bundlelist",
+				"-p",
+				"src/test/resources/assets.packlist",
+				"-i",
+				"src/test/resources/",
+				"-o",
+				"out/",
+				"-c",
+				"out/");
 		long timeSecond = System.nanoTime() - secondStart;
 
 		// ensure packing is not redone (cache works)
 		assertTrue(timeFirst > 10 * timeSecond);
-
-
 	}
 }

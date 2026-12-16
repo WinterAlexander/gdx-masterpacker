@@ -27,14 +27,14 @@ public class AtlasPackTarget implements PackTarget {
 	private final int extendLeft, extendRight, extendTop, extendBottom;
 
 	public AtlasPackTarget(String path,
-	                       TextureType textureType,
-	                       String bundleId,
-	                       float scale,
-	                       boolean noDownscale,
-	                       int extendLeft,
-	                       int extendRight,
-	                       int extendTop,
-	                       int extendBottom) {
+			TextureType textureType,
+			String bundleId,
+			float scale,
+			boolean noDownscale,
+			int extendLeft,
+			int extendRight,
+			int extendTop,
+			int extendBottom) {
 		ensureNotNull(path, "path");
 		ensureNotNull(textureType, "textureType");
 		this.path = path;
@@ -55,11 +55,11 @@ public class AtlasPackTarget implements PackTarget {
 
 	@Override
 	public void process(AssetBundle bundle,
-	                    AssetResolution resolution,
-	                    File baseDir,
-	                    File flatDir,
-	                    File normalDir,
-	                    File preshadedDir) throws IOException {
+			AssetResolution resolution,
+			File baseDir,
+			File flatDir,
+			File normalDir,
+			File preshadedDir) throws IOException {
 		String regionName = getRegionName(bundle);
 
 		File outDir;
@@ -83,8 +83,8 @@ public class AtlasPackTarget implements PackTarget {
 		File dest = new File(outDir, regionName + ".png");
 		Files.copy(new File(baseDir, png).toPath(), dest.toPath(), REPLACE_EXISTING);
 		extendInPlace(dest, extendLeft, extendRight, extendTop, extendBottom);
-		downscaleInPlace(dest, bundle.getBaseScale() *
-				scale * (noDownscale ? 1f : resolution.getScale()));
+		downscaleInPlace(dest,
+				bundle.getBaseScale() * scale * (noDownscale ? 1f : resolution.getScale()));
 	}
 
 	private String getRegionName(AssetBundle bundle) {
@@ -109,9 +109,9 @@ public class AtlasPackTarget implements PackTarget {
 
 	@Override
 	public void postProcessAtlas(AssetBundle bundle,
-	                             File baseDir,
-	                             List<String> atlas,
-	                             TextureType atlasType) throws IOException {
+			File baseDir,
+			List<String> atlas,
+			TextureType atlasType) throws IOException {
 		if(atlasType != textureType)
 			return;
 
@@ -125,8 +125,8 @@ public class AtlasPackTarget implements PackTarget {
 	}
 
 	private static void insertSubAtlas(List<String> atlas,
-	                                   List<String> subAtlas,
-	                                   String regionName) {
+			List<String> subAtlas,
+			String regionName) {
 		for(int i = 0; i < atlas.size(); i++) {
 			String line = atlas.get(i);
 			int x = 0, y = 0;
@@ -141,7 +141,7 @@ public class AtlasPackTarget implements PackTarget {
 					atlas.remove(i);
 				} while(atlas.size() > i && atlas.get(i).startsWith("  "));
 
-				for(int j = subAtlas.size(); j --> 0; ) {
+				for(int j = subAtlas.size(); j-- > 0;) {
 					String subAtlasLine = subAtlas.get(j);
 
 					if(!subAtlasLine.startsWith("  ")) {
@@ -178,9 +178,7 @@ public class AtlasPackTarget implements PackTarget {
 		while(relPath.startsWith("/"))
 			relPath = relPath.substring(1);
 
-		return relPath.replace('/', '_')
-				.replace(".atlas", "")
-				.equals(name);
+		return relPath.replace('/', '_').replace(".atlas", "").equals(name);
 	}
 
 	@Override

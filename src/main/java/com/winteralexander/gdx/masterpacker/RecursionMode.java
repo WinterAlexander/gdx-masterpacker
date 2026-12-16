@@ -12,8 +12,7 @@ import com.winteralexander.gdx.utils.EnumConstantCache;
 public enum RecursionMode {
 	ENABLED,
 	DISABLED,
-	SUB_DIRS_ONLY
-	;
+	SUB_DIRS_ONLY;
 
 	public static final RecursionMode[] values = EnumConstantCache.store(values());
 }

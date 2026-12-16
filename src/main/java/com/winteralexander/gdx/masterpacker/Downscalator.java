@@ -30,35 +30,33 @@ public class Downscalator {
 	public static void main(String[] args) throws IOException {
 		ObjectMap<String, Long> lastDownscales = new ObjectMap<>();
 
-		File listFile = new File(firstNonNull(getParamValue(args, "--list", "-l"),
-				"downscalator.list"));
-		File cacheDir = new File(firstNonNull(getParamValue(args, "--cache-dir", "-c"),
-				"build"));
+		File listFile = new File(
+				firstNonNull(getParamValue(args, "--list", "-l"), "downscalator.list"));
+		File cacheDir = new File(firstNonNull(getParamValue(args, "--cache-dir", "-c"), "build"));
 
-		File cache = new File(cacheDir, "downscalator-" +
-				Hash.sha256(listFile.getAbsolutePath()).substring(0, 8) + ".cache");
+		File cache = new File(
+				cacheDir,
+				"downscalator-" + Hash.sha256(listFile.getAbsolutePath()).substring(0, 8)
+						+ ".cache");
 
 		if(cache.exists())
 			readMap(new BufferedInputStream(new FileInputStream(cache)),
-					String.class, Long.class, lastDownscales);
+					String.class,
+					Long.class,
+					lastDownscales);
 
 		for(AssetResolution resolution : AssetResolution.values) {
 			File baseDir = new File("client/assets/gfx_src");
 			File outDir = new File(baseDir.getParentFile(), resolution.getDirectory());
 
-			List<DownscalatorEntry> paths = Files.readAllLines(listFile.toPath()).stream()
+			List<DownscalatorEntry> paths = Files.readAllLines(listFile.toPath())
+					.stream()
 					.map(s -> s.split(" "))
-					.map(s -> new DownscalatorEntry(
-							CLIUtil.getArgsWithoutParams(s)[0],
-							CLIUtil.getParamValue(s, "--nodownscale") == null))
+					.map(s -> new DownscalatorEntry(CLIUtil.getArgsWithoutParams(s)[0],
+								   CLIUtil.getParamValue(s, "--nodownscale") == null))
 					.collect(Collectors.toList());
 
-			process(baseDir,
-					baseDir,
-					outDir,
-					resolution,
-					paths,
-					lastDownscales);
+			process(baseDir, baseDir, outDir, resolution, paths, lastDownscales);
 
 			try(OutputStream output = new BufferedOutputStream(new FileOutputStream(cache))) {
 				writeMap(output, lastDownscales);
@@ -66,8 +64,7 @@ public class Downscalator {
 		}
 	}
 
-	private static DownscalatorEntry matchAnyPath(List<DownscalatorEntry> paths,
-	                                              String input) {
+	private static DownscalatorEntry matchAnyPath(List<DownscalatorEntry> paths, String input) {
 		for(DownscalatorEntry entry : paths) {
 			String path = entry.path;
 			if(path.equals(input) || path.startsWith(input))
@@ -80,7 +77,7 @@ public class Downscalator {
 				int index = path.indexOf("**");
 				int endIndex = path.lastIndexOf("**") + 2;
 				if(input.startsWith(path.substring(0, index))
-				&& input.endsWith(path.substring(endIndex)))
+						&& input.endsWith(path.substring(endIndex)))
 					return entry;
 			}
 		}
@@ -89,11 +86,11 @@ public class Downscalator {
 	}
 
 	public static void process(File baseDir,
-	                           File file,
-	                           File outDir,
-	                           AssetResolution size,
-	                           List<DownscalatorEntry> paths,
-	                           ObjectMap<String, Long> lastDownscales) throws IOException {
+			File file,
+			File outDir,
+			AssetResolution size,
+			List<DownscalatorEntry> paths,
+			ObjectMap<String, Long> lastDownscales) throws IOException {
 		if(file.isDirectory()) {
 			for(File inner : file.listFiles())
 				process(baseDir, inner, outDir, size, paths, lastDownscales);
@@ -124,7 +121,8 @@ public class Downscalator {
 			if(img == null)
 				return; // not an image
 
-			BufferedImage copy = createResizedCopy(img,
+			BufferedImage copy = createResizedCopy(
+					img,
 					Math.round(img.getWidth() * size.getScale()),
 					Math.round(img.getHeight() * size.getScale()));
 			ImageIO.write(copy, "png", outFile);
@@ -137,8 +135,8 @@ public class Downscalator {
 	}
 
 	public static BufferedImage createResizedCopy(BufferedImage source,
-	                                              int destWidth,
-	                                              int destHeight) {
+			int destWidth,
+			int destHeight) {
 		ResampleOp resampleOp = new ResampleOp(destWidth, destHeight);
 		resampleOp.setFilter(ResampleFilters.getBiCubicFilter());
 		return resampleOp.filter(source, null);
@@ -154,7 +152,8 @@ public class Downscalator {
 			return;
 
 		img = new ColorBleedEffect().processImage(img, 20);
-		BufferedImage copy = createResizedCopy(img,
+		BufferedImage copy = createResizedCopy(
+				img,
 				Math.round(img.getWidth() * scale),
 				Math.round(img.getHeight() * scale));
 		ImageIO.write(copy, "png", file);

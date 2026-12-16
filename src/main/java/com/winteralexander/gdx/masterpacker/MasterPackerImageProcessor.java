@@ -23,10 +23,10 @@ public class MasterPackerImageProcessor extends ImageProcessor {
 	private final File inputDir;
 
 	public MasterPackerImageProcessor(TexturePacker.Settings settings,
-	                                  Iterable<PackTarget> targets,
-	                                  AssetBundle bundle,
-									  TextureType textureType,
-	                                  File inputDir) {
+			Iterable<PackTarget> targets,
+			AssetBundle bundle,
+			TextureType textureType,
+			File inputDir) {
 		super(settings);
 		ensureNotNull(targets, "targets");
 		ensureNotNull(bundle, "bundle");
@@ -46,15 +46,20 @@ public class MasterPackerImageProcessor extends ImageProcessor {
 			if(Objects.equals(current.getBundleId(), bundle.getBundleId()))
 				if(current.matches(bundle, textureType, inputDir, name)) {
 					if(target != null)
-						throw new IllegalStateException("Multiple PackTarget (" + target + ", " +
-								current + ") matches the same input (" + name + ")");
+						throw new IllegalStateException("Multiple PackTarget (" + target + ", "
+								+ current + ") matches the same input (" + name + ")");
 					target = current;
 				}
 		if(target != null && target.stripWhitespace())
 			return super.stripWhitespace(name, source);
 
-		TexturePacker.Rect rect = new TexturePacker.Rect(source,
-				0, 0, source.getWidth(), source.getHeight(), false);
+		TexturePacker.Rect rect = new TexturePacker.Rect(
+				source,
+				0,
+				0,
+				source.getWidth(),
+				source.getHeight(),
+				false);
 
 		if(target == null)
 			return rect;
